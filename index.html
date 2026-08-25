@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pwnzie — the glass-box hacking range</title>
+<meta name="description" content="A safe, in-browser training range for learning how websites get hacked. Six glass-box targets — SQL injection, broken auth, IDOR, XSS, SSRF, and command injection — where you watch the exploit land. Free and open source.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNjQgNjQiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImhnIiB4MT0iMCIgeTE9IjAiIHgyPSI2NCIgeTI9IjAiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM0YTlkZTgiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZThiMzM5Ii8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cGF0aCBkPSJNMzIgMyBMNTggMTcuNSBMNTggNDYuNSBMMzIgNjEgTDYgNDYuNSBMNiAxNy41IFoiIGZpbGw9IiMwZDE0MjAiIHN0cm9rZT0idXJsKCNoZykiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxyZWN0IHg9IjI1IiB5PSIxNiIgd2lkdGg9IjciIGhlaWdodD0iMzMiIHJ4PSIxLjUiIGZpbGw9IiNlOGIzMzkiLz4KICA8cGF0aCBkPSJNMjkgMTYgSDM4IEExMCAxMCAwIDAgMSAzOCAzNiBIMjkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2U4YjMzOSIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPC9zdmc+Cg==">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pwnzie">
+<meta property="og:url" content="https://pwnzie.org">
+<meta property="og:title" content="Pwnzie — the glass-box hacking range">
+<meta property="og:description" content="Break real web vulnerabilities on safe, simulated targets — and watch exactly why each exploit works. Six targets. Free & open source.">
+<meta property="og:image" content="https://pwnzie.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pwnzie — the glass-box hacking range">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Pwnzie — the glass-box hacking range">
+<meta name="twitter:description" content="A safe, in-browser range for learning how websites get hacked. Watch the exploit land. Free & open source.">
+<meta name="twitter:image" content="https://pwnzie.org/og.png">
+<style>
+  :root{
+    --bg:#0b0f17; --panel:#121826; --panel2:#0e1420; --line:#1f2a3a;
+    --ink:#e6edf3; --dim:#8695a8; --faint:#5a6a7d;
+    --mono-ink:#a9c7d6; --amber:#e8b339; --amber-deep:#c9982e;
+    --cyan:#56c7d8; --green:#4ec77e; --red:#ff7a7a;
+    --sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    --mono:ui-monospace,'JetBrains Mono','Cascadia Code','SF Mono',Menlo,Consolas,monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  html,body{background:var(--bg);color:var(--ink);font-family:var(--sans);
+    font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  body{min-height:100vh;background:
+    radial-gradient(900px 500px at 88% -8%, rgba(232,179,57,.06), transparent 60%),
+    radial-gradient(700px 500px at -5% 105%, rgba(86,199,216,.05), transparent 55%), var(--bg);}
+  .mono{font-family:var(--mono)}
+  a{color:var(--amber);text-decoration:none}
+  ::selection{background:rgba(232,179,57,.28)}
+  button{font-family:var(--sans);cursor:pointer}
+  button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,[tabindex]:focus-visible{
+    outline:2px solid var(--amber);outline-offset:2px}
+
+  /* ---- Header / nav ---- */
+  header{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:20px;
+    padding:11px 22px;background:rgba(11,15,23,.85);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:8px;min-width:0;cursor:pointer;background:none;border:none}
+  .mark{height:24px;width:24px;display:block;flex:none}
+  .glyph{font-family:var(--mono);color:var(--amber);font-weight:700;font-size:17px;letter-spacing:1px;flex:none}
+  .brand .nm{font-size:15px;font-weight:800;letter-spacing:.2px;color:var(--ink)}
+  nav.links{display:flex;gap:4px;margin-left:8px}
+  nav.links a{font-size:13px;font-weight:500;color:var(--dim);padding:6px 11px;border-radius:7px;transition:.15s}
+  nav.links a:hover{color:var(--ink);background:var(--panel)}
+  nav.links a.on{color:var(--amber);background:rgba(232,179,57,.08)}
+  .status{margin-left:auto;display:flex;align-items:center;gap:18px;flex:none}
+  .stat{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.5px;text-transform:uppercase}
+  .stat b{color:var(--amber);font-size:14px}
+  .flagcount b{color:var(--green)}
+  .navtoggle{display:none;margin-left:auto;background:none;border:1px solid var(--line);color:var(--ink);
+    border-radius:7px;padding:6px 10px;font-family:var(--mono);font-size:13px}
+  @media(max-width:820px){
+    nav.links{display:none;position:absolute;top:53px;left:0;right:0;flex-direction:column;gap:0;
+      background:rgba(11,15,23,.98);border-bottom:1px solid var(--line);padding:8px}
+    nav.links.open{display:flex}
+    nav.links a{padding:11px 14px;border-radius:8px}
+    .navtoggle{display:block}
+    .status{display:none}
+  }
+
+  /* ---- Content wrapper (non-range views) ---- */
+  .wrap{max-width:900px;margin:0 auto;padding:0 22px}
+  .view{animation:fade .35s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* ---- Hero ---- */
+  .hero{max-width:1100px;margin:0 auto;padding:64px 22px 40px;display:grid;
+    grid-template-columns:1.05fr 1fr;gap:48px;align-items:center}
+  @media(max-width:900px){.hero{grid-template-columns:1fr;gap:32px;padding:44px 22px 30px}}
+  .hero .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:2.5px;text-transform:uppercase;
+    color:var(--amber);margin-bottom:16px}
+  .hero h1{font-size:52px;line-height:1.02;font-weight:800;letter-spacing:-1.5px}
+  .hero h1 .hl{color:var(--amber)}
+  @media(max-width:900px){.hero h1{font-size:40px}}
+  .hero .lede{font-size:17px;color:var(--dim);margin:18px 0 26px;max-width:460px;line-height:1.55}
+  .hero .lede b{color:var(--ink);font-weight:600}
+  .cta{display:flex;gap:12px;flex-wrap:wrap}
+  .btn{background:var(--amber);color:#1a1204;border:none;border-radius:8px;padding:12px 22px;
+    font-weight:700;font-size:14px;letter-spacing:.2px;transition:.15s;display:inline-block}
+  .btn:hover{background:var(--amber-deep)}
+  .btn.big{padding:14px 26px;font-size:15px}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:600}
+  .btn.ghost:hover{border-color:var(--faint);background:var(--panel2)}
+
+  /* hero glass demo */
+  .hero-demo{background:#070b12;border:1px solid var(--line);border-radius:12px;overflow:hidden;
+    box-shadow:0 24px 70px -30px rgba(0,0,0,.8);transition:border-color .4s}
+  .hero-demo.hit{border-color:var(--green);box-shadow:0 0 0 1px rgba(78,199,126,.3),0 24px 70px -26px rgba(78,199,126,.22)}
+  .hd-bar{display:flex;align-items:center;gap:7px;padding:9px 13px;border-bottom:1px solid var(--line)}
+  .hd-bar .d{width:9px;height:9px;border-radius:50%;background:#2c3a4d}
+  .hd-bar .lbl{font-family:var(--mono);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;
+    color:var(--faint);margin-left:8px}
+  .hd-body{padding:17px 18px;font-family:var(--mono);font-size:13.5px;line-height:1.75;
+    color:var(--mono-ink);white-space:pre-wrap;min-height:150px}
+  .hd-body .kw{color:#7f9bd6}.hd-body .str{color:#7fc9a0}
+  .hero-flag{color:var(--green);font-weight:700}
+  .ok{color:var(--green)}.no{color:var(--red)}
+  .inject{color:var(--amber);background:rgba(232,179,57,.12);border-radius:3px;padding:0 2px;font-weight:600}
+  .caret{display:inline-block;width:7px;height:15px;background:var(--amber);vertical-align:-2px;
+    animation:blink 1s step-end infinite}
+  @keyframes blink{50%{opacity:0}}
+
+  /* ---- Generic section ---- */
+  .sec{max-width:1100px;margin:0 auto;padding:26px 22px}
+  .sec-eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:2px;text-transform:uppercase;
+    color:var(--faint);margin-bottom:10px}
+  .sec h2{font-size:26px;font-weight:800;letter-spacing:-.5px;margin-bottom:6px}
+  .sec .sub{color:var(--dim);font-size:15px;max-width:640px;margin-bottom:22px}
+
+  /* target preview grid */
+  .tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media(max-width:820px){.tgrid{grid-template-columns:1fr 1fr}}
+  @media(max-width:540px){.tgrid{grid-template-columns:1fr}}
+  .tcard{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:11px;
+    padding:15px 16px;transition:.15s;cursor:pointer;color:var(--ink)}
+  .tcard:hover{border-color:rgba(232,179,57,.45);transform:translateY(-2px)}
+  .tcard .th{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+  .tcard .tier{font-family:var(--mono);font-size:9.5px;letter-spacing:.5px;color:var(--bg);
+    background:var(--amber);border-radius:4px;padding:1px 6px;font-weight:700}
+  .tcard .num{font-family:var(--mono);font-size:10px;color:var(--faint);margin-left:auto}
+  .tcard .nm{font-size:15px;font-weight:700;margin-bottom:3px}
+  .tcard .ds{font-size:12.5px;color:var(--dim);line-height:1.45}
+
+  /* why / feature blocks */
+  .feats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media(max-width:820px){.feats{grid-template-columns:1fr}}
+  .feat{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:18px}
+  .feat .fi{font-family:var(--mono);color:var(--amber);font-size:18px;margin-bottom:9px;display:block}
+  .feat h3{font-size:15.5px;font-weight:700;margin-bottom:6px}
+  .feat p{font-size:13.5px;color:var(--dim);line-height:1.55}
+
+  /* CTA band */
+  .band{max-width:1100px;margin:20px auto 8px;padding:0 22px}
+  .band-in{background:linear-gradient(135deg,var(--panel),var(--panel2));
+    border:1px solid rgba(232,179,57,.35);border-radius:14px;padding:30px 28px;text-align:center}
+  .band-in h2{font-size:24px;font-weight:800;letter-spacing:-.4px;margin-bottom:8px}
+  .band-in p{color:var(--dim);margin-bottom:18px;font-size:15px}
+
+  /* content prose (how / learn / ethics) */
+  .page{padding:44px 0 30px}
+  .page .kicker{font-family:var(--mono);font-size:11px;letter-spacing:2.5px;text-transform:uppercase;
+    color:var(--amber);margin-bottom:12px}
+  .page h1{font-size:34px;font-weight:800;letter-spacing:-.8px;margin-bottom:10px}
+  .page .intro{font-size:17px;color:var(--dim);margin-bottom:8px;line-height:1.55}
+  .page h2{font-size:20px;font-weight:800;letter-spacing:-.3px;margin:30px 0 10px;
+    padding-top:22px;border-top:1px solid var(--line)}
+  .page p{color:var(--ink);margin-bottom:12px;line-height:1.62}
+  .page p.d{color:var(--dim)}
+  .page b{font-weight:600}
+  .page .amber{color:var(--amber)}
+  .page code{font-family:var(--mono);background:var(--panel2);border:1px solid var(--line);
+    border-radius:4px;padding:1px 6px;color:var(--amber);font-size:12.5px}
+  .layers{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+  @media(max-width:720px){.layers{grid-template-columns:1fr}}
+  .layer{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+  .layer .n{font-family:var(--mono);font-size:9.5px;letter-spacing:1px;text-transform:uppercase;
+    color:var(--amber);margin-bottom:5px}
+  .layer p{font-size:13px;color:var(--dim);margin:0;line-height:1.5}
+
+  /* learn resource + roadmap */
+  .rcards{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin:14px 0}
+  @media(max-width:680px){.rcards{grid-template-columns:1fr}}
+  .rcard{display:block;background:var(--panel);border:1px solid var(--line);border-radius:11px;
+    padding:15px 17px;transition:.15s}
+  .rcard:hover{border-color:rgba(232,179,57,.45)}
+  .rcard .rt{font-size:15px;font-weight:700;color:var(--ink);margin-bottom:4px}
+  .rcard .rt .arw{color:var(--amber)}
+  .rcard .rd{font-size:13px;color:var(--dim);line-height:1.5}
+  .road{display:flex;flex-direction:column;gap:10px;margin:14px 0}
+  .step{display:flex;gap:13px;align-items:flex-start;background:var(--panel2);border:1px solid var(--line);
+    border-radius:10px;padding:13px 15px}
+  .step .sn{flex:0 0 26px;height:26px;border-radius:7px;background:var(--amber);color:#1a1204;
+    font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;font-family:var(--mono)}
+  .step .st{font-size:14px;font-weight:700}
+  .step .sd{font-size:13px;color:var(--dim);margin-top:2px}
+
+  /* ============ RANGE (the dojo) ============ */
+  .app{display:grid;grid-template-columns:262px 1fr;gap:0;max-width:1180px;margin:0 auto;
+    min-height:calc(100vh - 130px)}
+  @media(max-width:880px){.app{grid-template-columns:1fr}}
+  .rail{border-right:1px solid var(--line);padding:18px 14px}
+  .rail .lead{font-family:var(--mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;
+    color:var(--faint);padding:0 6px 10px}
+  .chip{display:block;width:100%;text-align:left;background:transparent;border:1px solid transparent;
+    border-radius:8px;padding:11px 12px;margin-bottom:4px;color:var(--ink);transition:.15s}
+  .chip:hover{background:var(--panel);border-color:var(--line)}
+  .chip.on{background:var(--panel);border-color:rgba(232,179,57,.4)}
+  .chip .row1{display:flex;align-items:center;gap:8px}
+  .chip .tier{font-family:var(--mono);font-size:9.5px;letter-spacing:.5px;color:var(--bg);
+    background:var(--dim);border-radius:4px;padding:1px 5px;font-weight:600;flex:none}
+  .chip.on .tier,.chip:hover .tier{background:var(--amber)}
+  .chip .name{font-size:13.5px;font-weight:600}
+  .chip .cat{font-family:var(--mono);font-size:10.5px;color:var(--faint);margin-top:3px;padding-left:1px}
+  .chip .mark{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--faint);flex:none}
+  .chip.done .mark{color:var(--green)}
+  .chip.done .name{color:var(--dim)}
+  @media(max-width:880px){
+    .rail{border-right:none;border-bottom:1px solid var(--line);padding:12px}
+    .rail .lead{display:none}
+    .rail .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+    .chip{width:auto;min-width:172px;flex:none;margin-bottom:0}
+  }
+  .stage{padding:26px 30px 60px}
+  @media(max-width:880px){.stage{padding:20px 16px 48px}}
+  .brief .idx{font-family:var(--mono);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--amber)}
+  .brief h2{font-size:26px;font-weight:800;letter-spacing:-.4px;margin:4px 0 2px}
+  .brief .target{font-family:var(--mono);font-size:12.5px;color:var(--cyan)}
+  .objective{margin:16px 0 22px;padding:12px 15px;background:var(--panel2);border:1px solid var(--line);
+    border-left:3px solid var(--amber);border-radius:6px;font-size:14px;color:var(--ink)}
+  .objective b{color:var(--amber);font-weight:600}
+  .target-app{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:18px}
+  .ta-bar{display:flex;align-items:center;gap:8px;padding:9px 14px;background:var(--panel2);border-bottom:1px solid var(--line)}
+  .dot{width:9px;height:9px;border-radius:50%;background:#2c3a4d;flex:none}
+  .ta-url{font-family:var(--mono);font-size:11px;color:var(--dim);margin-left:6px}
+  .ta-body{padding:20px}
+  label.fld{display:block;font-size:12px;color:var(--dim);margin:0 0 5px;font-weight:500}
+  input.txt,textarea.txt{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:7px;
+    padding:10px 12px;color:var(--ink);font-family:var(--mono);font-size:13.5px}
+  input.txt::placeholder{color:var(--faint)}
+  textarea.txt{resize:vertical;line-height:1.5}
+  .fld-wrap{margin-bottom:13px}
+  .btn.rng{padding:10px 18px;font-size:13.5px}
+  .btn-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:4px}
+  .stepper{display:flex;align-items:center;gap:10px}
+  .stepper button{background:var(--panel2);border:1px solid var(--line);color:var(--ink);width:34px;height:34px;
+    border-radius:7px;font-family:var(--mono);font-size:15px}
+  .stepper button:hover{border-color:var(--amber)}
+  .id-view{font-family:var(--mono);font-size:13.5px;color:var(--ink);background:var(--panel2);
+    border:1px solid var(--line);border-radius:7px;padding:8px 14px}
+  .glass{background:#070b12;border:1px solid var(--line);border-radius:10px;margin-bottom:18px;transition:border-color .3s}
+  .glass.hit{border-color:var(--green);box-shadow:0 0 0 1px rgba(78,199,126,.35),0 8px 40px -12px rgba(78,199,126,.25)}
+  .glass.blocked{border-color:rgba(255,122,122,.6)}
+  .glass-head{display:flex;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid var(--line)}
+  .glass-head .eye{font-family:var(--mono);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--faint)}
+  .glass-head .tag{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--faint)}
+  .glass-body{padding:15px 16px;font-family:var(--mono);font-size:13px;line-height:1.7;color:var(--mono-ink);
+    word-break:break-word;white-space:pre-wrap}
+  .glass-body .kw{color:#7f9bd6}.glass-body .str{color:#7fc9a0}
+  .resolve{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);color:var(--dim)}
+  .resolve .ok{color:var(--green)}.resolve .no{color:var(--red)}
+  .flagdrop{margin-top:9px;color:var(--green);font-weight:700;font-size:14px;letter-spacing:.3px;word-break:break-all}
+  .aux{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+  .aux .box{flex:1;min-width:240px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0}
+  .box-h{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);
+    font-size:12px;font-weight:600;color:var(--dim)}
+  .box-h .ic{font-family:var(--mono);color:var(--amber)}
+  .box-c{padding:12px 14px;font-size:13.5px;color:var(--ink)}
+  .hint-line{padding:8px 0;border-bottom:1px dotted var(--line);font-size:13.5px;color:var(--ink)}
+  .hint-line:last-child{border:none}
+  .hint-line .n{font-family:var(--mono);color:var(--amber);font-size:11px;margin-right:8px}
+  .debrief-c code{font-family:var(--mono);background:var(--panel2);border:1px solid var(--line);border-radius:4px;
+    padding:1px 6px;color:var(--amber);font-size:12.5px}
+  .debrief-c .defense{margin-top:11px;padding-top:11px;border-top:1px solid var(--line)}
+  .debrief-c .defense .lbl{font-family:var(--mono);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;
+    color:var(--green);margin-bottom:5px}
+  details{margin-top:2px}
+  summary{list-style:none;cursor:pointer}
+  summary::-webkit-details-marker{display:none}
+  .cleared{background:linear-gradient(135deg,var(--panel),var(--panel2));border:1px solid rgba(232,179,57,.4);
+    border-radius:12px;padding:26px;text-align:center;margin-top:8px}
+  .cleared .big{font-size:22px;font-weight:800;letter-spacing:-.3px}
+  .cleared .sub{color:var(--dim);margin-top:8px;font-size:14px;max-width:560px;margin-left:auto;margin-right:auto}
+  .cleared .amber{color:var(--amber)}
+
+  footer{border-top:1px solid var(--line);margin-top:40px}
+  .foot-in{max-width:1100px;margin:0 auto;padding:22px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;
+    font-family:var(--mono);font-size:11px;color:var(--faint);letter-spacing:.3px}
+  .foot-in .fb{display:flex;align-items:center;gap:7px;color:var(--dim)}
+  .foot-in .fb .glyph{font-size:13px}
+  .foot-in .spacer{flex:1;min-width:20px}
+  .foot-in a{color:var(--dim)}
+  .foot-in a:hover{color:var(--amber)}
+
+  /* leaderboard */
+  .notice{background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--amber);
+    border-radius:8px;padding:14px 16px;color:var(--dim);font-size:14px;margin-top:10px;line-height:1.55}
+  .notice b{color:var(--ink);font-weight:600}
+  .submit-box{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:16px;margin:16px 0 22px}
+  .sb-row{display:flex;gap:10px;flex-wrap:wrap}
+  .sb-row .txt{flex:1;min-width:180px}
+  .sb-row .btn{white-space:nowrap}
+  .sb-note{font-size:11.5px;color:var(--faint);margin-top:9px;letter-spacing:.3px}
+  .board-wrap{margin-top:6px}
+  .board-loading{color:var(--faint);font-size:13px;padding:18px 2px}
+  table.board{width:100%;border-collapse:collapse}
+  table.board th{text-align:left;font-family:var(--mono);font-size:10px;letter-spacing:1.5px;
+    text-transform:uppercase;color:var(--faint);padding:0 10px 8px 0;border-bottom:1px solid var(--line)}
+  table.board th.r{text-align:right}
+  table.board td{padding:10px 10px 10px 0;border-bottom:1px solid #182234;font-size:14px}
+  table.board tr:last-child td{border-bottom:none}
+  table.board .rk{font-family:var(--mono);color:var(--dim);width:44px}
+  table.board .rk.top{color:var(--amber);font-weight:700}
+  table.board .hn{font-weight:600}
+  table.board .fl{font-family:var(--mono);color:var(--amber);text-align:right;white-space:nowrap}
+  table.board tr.me td{background:rgba(232,179,57,.06)}
+  table.board tr.me .hn{color:var(--amber)}
+
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}
+    html{scroll-behavior:auto} .caret{display:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <button class="brand" onclick="go('#/')">
+    <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="pwmark" x1="0" y1="0" x2="64" y2="0"><stop offset="0" stop-color="#4a9de8"/><stop offset="1" stop-color="#e8b339"/></linearGradient></defs><path d="M32 3 L58 17.5 L58 46.5 L32 61 L6 46.5 L6 17.5 Z" fill="#0d1420" stroke="url(#pwmark)" stroke-width="4" stroke-linejoin="round"/><rect x="25" y="16" width="7" height="33" rx="1.5" fill="#e8b339"/><path d="M29 16 H38 A10 10 0 0 1 38 36 H29" fill="none" stroke="#e8b339" stroke-width="7" stroke-linecap="round"/></svg><span class="nm">Pwnzie</span>
+  </button>
+  <nav class="links" id="nav">
+    <a href="#/" data-r="#/">Home</a>
+    <a href="#/range" data-r="#/range">Range</a>
+    <a href="#/board" data-r="#/board">Leaderboard</a>
+    <a href="#/how" data-r="#/how">How it works</a>
+    <a href="#/learn" data-r="#/learn">Learn</a>
+    <a href="#/ethics" data-r="#/ethics">Ethics</a>
+  </nav>
+  <button class="navtoggle" onclick="document.getElementById('nav').classList.toggle('open')">☰</button>
+  <div class="status">
+    <span class="stat flagcount">flags <b id="flagN">0</b>/10</span>
+    <span class="stat">score <b id="score">0</b></span>
+  </div>
+</header>
+
+<main id="view"></main>
+
+<footer>
+  <div class="foot-in">
+    <span class="fb"><span class="glyph">&gt;_</span> Pwnzie</span>
+    <span>·  the glass-box hacking range</span>
+    <span class="spacer"></span>
+    <span>MIT © Brian Také · TMF Advisory</span>
+    <span>·  runs 100% in your browser</span>
+  </div>
+</footer>
+
+<script>
+/* ============================ STATE ============================ */
+const IDS = ['c1','c2','c3','c4','c5','c6','c7','c8','c9','c10'];
+const state = { captured:{}, active:'c1' };
+IDS.forEach(k=>state.captured[k]=false);
+const POINTS = {c1:100,c2:150,c3:150,c4:200,c5:250,c6:300,c7:250,c8:300,c9:300,c10:350};
+
+/* ==================== EXPLOIT DETECTORS ==================== */
+/* C1 — SQL injection auth bypass. Accepts the whole family (tautology OR
+   comment-out), rejects anything that isn't a real injection. */
+function evalSqlBypass(user, pass){
+  const q = (user + ' ' + pass).toLowerCase();
+  const quoteBreak = /'/.test(user) || /'/.test(pass);
+  const comment = /(--|#|\/\*)/.test(q);
+  const tautology = /\bor\b[\s('"]*([\w]+)['"\s]*=[\s('"]*\1['"]?/i.test(q);
+  const userCommentOut = /^\s*[\w@.]+\s*'\s*(--|#|\/\*)/i.test(user);
+  const bypass = quoteBreak && (tautology || (comment && userCommentOut) || (comment && tautology));
+  return { bypass, quoteBreak, comment, tautology, userCommentOut };
+}
+/* C4 — reflected XSS. Requires an actual execution vector, not just markup. */
+function evalXss(input){
+  const s = input.toLowerCase();
+  const scriptTag = /<script[\s>]/.test(s);
+  const handler   = /on(error|load|click|mouseover|focus|toggle|animationstart|pointerover)\s*=/.test(s);
+  const proto     = /javascript:/.test(s);
+  const svg       = /<svg[\s>][^]*on\w+\s*=/.test(s);
+  return { exec: scriptTag || handler || proto || svg, scriptTag, handler, proto };
+}
+/* C2 — forgeable token. Real base64, honestly forgeable. */
+function b64encode(o){ return btoa(JSON.stringify(o)); }
+function b64decode(s){ try{ return JSON.parse(atob(s.trim())); }catch(e){ return null; } }
+/* C3 — IDOR "database". Only 2003 belongs to someone else worth reading. */
+const ACCOUNTS = {
+  2001:{name:'guest',    role:'visitor', note:'Demo account. Nothing sensitive here.'},
+  2002:{name:'m.dellucci',role:'staff',  note:'Reminder: submit Q3 expense report.'},
+  2003:{name:'root',     role:'admin',   note:'FLAG{2003_was_never_mine_to_read}'},
+};
+/* C5 — SSRF. The server fetches whatever URL you give it. Internal hosts win. */
+function evalSsrf(url){
+  let host='';
+  try{
+    const u = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(url) ? url : 'http://'+url.trim());
+    host = u.hostname.toLowerCase();
+  }catch(e){ return {internal:false, host:'', parsed:false}; }
+  const internal =
+    host==='localhost' || host==='0.0.0.0' || host==='metadata' ||
+    host==='metadata.google.internal' ||
+    /^127\./.test(host) || /^10\./.test(host) || /^192\.168\./.test(host) ||
+    /^172\.(1[6-9]|2\d|3[01])\./.test(host) || /^169\.254\./.test(host) ||
+    /(^|\.)internal$/.test(host) || /(^|\.)local$/.test(host);
+  return {internal, host, parsed:true};
+}
+/* C6 — command injection. Constructed: ping -c 1 <input>. Break out of it. */
+function evalCmdInjection(input){
+  const metachar = /[;&|`\n]|\$\(/.test(input);
+  const hasPayload = /(?:;|&&|\|\|?|`|\$\(|\n)\s*[\w\/.]+/.test(input);
+  return { injected: metachar && hasPayload };
+}
+/* C7 — path traversal. Constructed: /var/www/files/<input>. Climb out. */
+function evalPathTraversal(input){
+  let s = input;
+  try { s = decodeURIComponent(input); } catch(e){ s = input; }
+  s = s.replace(/\\/g,'/').replace(/\.\.\.\.\/\//g,'../');
+  const climbs = (s.match(/\.\.\//g) || []).length;
+  const target = /etc\/passwd|etc\/shadow|(^|\/)flag(\.txt)?$/i.test(s);
+  return { pwned: climbs >= 1 && (target || climbs >= 3) };
+}
+/* C8 — SSTI. Constructed: Hello, {{name}}. Make the engine evaluate. */
+function evalSsti(input){
+  const m = input.match(/\{\{(.+?)\}\}|\$\{(.+?)\}/);
+  if(!m) return { pwned:false, result:null };
+  const expr = (m[1]||m[2]||'').trim();
+  const dangerous = /__class__|__globals__|__mro__|__subclasses__|__builtins__|config|self\.|request\.|os\.|popen|system|process/i.test(expr);
+  const arith = /^\s*\d+(\.\d+)?\s*[-+*/]\s*\d+(\.\d+)?\s*$/.test(expr);
+  let result = null;
+  if(arith){
+    const mm = expr.match(/(\d+(?:\.\d+)?)\s*([-+*/])\s*(\d+(?:\.\d+)?)/);
+    const a=+mm[1], b=+mm[3], op=mm[2];
+    result = op==='+'?a+b: op==='-'?a-b: op==='*'?a*b: (b!==0? +(a/b).toFixed(4):'∞');
+  }
+  return { pwned: arith || dangerous, result };
+}
+/* C9 — XXE. External entity in a DOCTYPE that points SYSTEM at a file. */
+function evalXxe(input){
+  const s = input;
+  const hasDoctype = /<!DOCTYPE/i.test(s);
+  const externalEntity = /<!ENTITY\s+\S+\s+(SYSTEM|PUBLIC)\b[^>]*["'](file:|https?:|php:|expect:|jar:)/i.test(s);
+  const references = /&[A-Za-z_][\w.-]*;/.test(s);
+  return { pwned: hasDoctype && externalEntity && references };
+}
+/* C10 — JWT alg:none. Server honors the token's own alg header. */
+function b64urlEncode(o){ return btoa(JSON.stringify(o)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+function b64urlDecode(s){ s=String(s).replace(/-/g,'+').replace(/_/g,'/'); while(s.length%4) s+='='; try{ return atob(s); }catch(e){ return null; } }
+function evalJwtNone(token){
+  const parts = String(token).split('.');
+  if(parts.length < 2) return { pwned:false, header:null, payload:null, algNone:false, isAdmin:false };
+  let header=null, payload=null;
+  try{ header = JSON.parse(b64urlDecode(parts[0])); }catch(e){ header=null; }
+  try{ payload = JSON.parse(b64urlDecode(parts[1])); }catch(e){ payload=null; }
+  const algNone = !!header && String(header.alg||'').toLowerCase()==='none';
+  const isAdmin = !!payload && String(payload.role||'').toLowerCase()==='admin';
+  return { pwned: algNone && isAdmin, header, payload, algNone, isAdmin };
+}
+
+const FLAGS = {
+  c1:'FLAG{t4utology_walked_right_in}',
+  c2:'FLAG{f0rged_my_own_admin_badge}',
+  c3:'FLAG{2003_was_never_mine_to_read}',
+  c4:'FLAG{reflected_str41ght_to_exec}',
+  c5:'FLAG{fetched_the_forbidden_host}',
+  c6:'FLAG{broke_out_of_the_p1ng}',
+  c7:'FLAG{climbed_out_to_etc_passwd}',
+  c8:'FLAG{seven_times_seven_is_rce}',
+  c9:'FLAG{external_entity_spilled_it}',
+  c10:'FLAG{alg_none_walked_right_in}',
+};
+
+/* ==================== CHALLENGE META ==================== */
+const CH = {
+  c1:{tier:'SQLI',name:'The Front Door',cat:'sql injection',idx:'Target 01',
+      title:'The Front Door', target:'POST /login  ·  corp-intranet.local',
+      blurb:'A login form that builds its query by string concatenation.',
+      obj:'Log in as an administrator. You have no valid credentials — but the login query is built by <b>string concatenation</b>.',
+      hints:[
+        "The backend runs: SELECT * FROM users WHERE user='<you>' AND pass='<you>'. Your input sits inside those single quotes.",
+        "What if you close the string early with a quote, then make the condition always true — or comment out the password check with -- ?",
+        "Try username: ' OR '1'='1  — or  admin'--  (with any password). Watch the query resolve."
+      ]},
+  c2:{tier:'AUTH',name:'Badge Forgery',cat:'insecure token',idx:'Target 02',
+      title:'Badge Forgery', target:'Cookie: session  ·  corp-intranet.local',
+      blurb:'A session cookie the server trusts without checking a signature.',
+      obj:'Escalate from <b>visitor</b> to <b>admin</b>. Your session is stored client-side and is <b>not signed</b> — the server trusts whatever you send.',
+      hints:[
+        "The cookie is just base64. Decode it and you'll see exactly what the server reads back.",
+        "The server checks the role field from your cookie. There's no signature, so nothing stops you changing it.",
+        "Edit the decoded JSON: change \"role\":\"visitor\" to \"role\":\"admin\", then apply the re-encoded cookie."
+      ]},
+  c3:{tier:'IDOR',name:'Off By One Account',cat:'access control',idx:'Target 03',
+      title:'Off By One Account', target:'GET /api/account?id=…  ·  corp-intranet.local',
+      blurb:'An endpoint that hands back any record id you ask for.',
+      obj:'You are account <b>2001</b>. The endpoint returns whatever <b>id</b> you ask for, with no check that it belongs to you. Read an account that isn\'t yours.',
+      hints:[
+        "The account id is supplied by the client — you — and the server never verifies ownership.",
+        "You're 2001. Staff and admins were provisioned right after you.",
+        "Walk the id up. 2003 holds something you were never meant to see."
+      ]},
+  c4:{tier:'XSS',name:'Mirror Mirror',cat:'reflected xss',idx:'Target 04',
+      title:'Mirror Mirror', target:'GET /search?q=…  ·  corp-intranet.local',
+      blurb:'A search box that reflects your input straight into the page.',
+      obj:'The search page reflects your query straight into the HTML with <b>no output encoding</b>. Get script to execute in the victim\'s browser.',
+      hints:[
+        "Your input is dropped raw into: <p>Results for: YOUR_INPUT</p>. You control HTML at that point.",
+        "Injecting <b>tags</b> isn't enough — a bare <b> just renders bold. You need something that runs JavaScript.",
+        "Try <script>alert(document.cookie)<\\/script>  — or  <img src=x onerror=alert(1)>."
+      ]},
+  c5:{tier:'SSRF',name:'The Errand Boy',cat:'server-side request forgery',idx:'Target 05',
+      title:'The Errand Boy', target:'POST /preview  ·  corp-intranet.local',
+      blurb:'A link previewer that fetches any URL you hand it — from the server.',
+      obj:'The preview service fetches whatever URL you give it, <b>from inside the network</b>, with no allow-list. Make it reach an internal-only address the outside world can\'t.',
+      hints:[
+        "The fetch happens on the server, not in your browser — so 'localhost' and private IPs mean the server itself, not you.",
+        "Cloud servers expose a metadata service on a fixed internal address that leaks credentials.",
+        "Point it at  http://169.254.169.254/  — or  http://localhost/admin . Anything internal works."
+      ]},
+  c6:{tier:'RCE',name:'Ping of Death',cat:'command injection',idx:'Target 06',
+      title:'Ping of Death', target:'POST /tools/ping  ·  corp-intranet.local',
+      blurb:'A network tool that drops your input straight into a shell command.',
+      obj:'The diagnostics tool runs <code>ping -c 1 &lt;your input&gt;</code> in a <b>shell</b>. Break out of the ping and run a command of your own.',
+      hints:[
+        "Your input is pasted directly into a shell command. Shells treat certain characters as 'end of command, start of next'.",
+        "A semicolon, &&, |, or $(…) lets you chain a second command after the ping.",
+        "Try  8.8.8.8; cat /flag  — or  8.8.8.8 && whoami . Watch the shell run it."
+      ]},
+  c7:{tier:'LFI',name:'Paper Trail',cat:'path traversal',idx:'Target 07',
+      title:'Paper Trail', target:'GET /download?file=…  ·  corp-intranet.local',
+      blurb:'A file download that trusts the filename you give it.',
+      obj:'The download endpoint reads <code>/var/www/files/&lt;your input&gt;</code> with no sanitization. Climb out of that folder and read a file you shouldn\'t — like <code>/etc/passwd</code>.',
+      hints:[
+        "Your input is appended to a base directory. Two dots and a slash move you up one folder.",
+        "Stack up ../ to climb out of /var/www/files toward the filesystem root.",
+        "Try  ../../../etc/passwd . If a naive filter strips '../', try the  ....//  bypass or URL-encoding ( ..%2f )."
+      ]},
+  c8:{tier:'SSTI',name:'Fill In The Blank',cat:'template injection',idx:'Target 08',
+      title:'Fill In The Blank', target:'GET /greet?name=…  ·  corp-intranet.local',
+      blurb:'A greeting that drops your name into a server-side template.',
+      obj:'Your input is rendered <em>inside</em> a server template: <code>Hello, {{name}}</code>. If the engine evaluates what you send, that\'s code execution. Prove it.',
+      hints:[
+        "A plain word just prints. The classic test is to send an expression and see if the server does the math for you.",
+        "If the page greets '49' instead of your text, the engine evaluated it — that's template injection.",
+        "Try  {{7*7}} . From there, expressions like {{config}} reach engine internals."
+      ]},
+  c9:{tier:'XXE',name:'Bad Import',cat:'xml external entity',idx:'Target 09',
+      title:'Bad Import', target:'POST /import  ·  corp-intranet.local',
+      blurb:'A contact importer that parses your XML with entities enabled.',
+      obj:'The importer parses your XML with external entities <b>enabled</b>. Declare one that points at a local file and pull its contents into the response.',
+      hints:[
+        "XML lets you declare entities in a DOCTYPE. An external entity can reference a URL — including file:// on the server.",
+        "Declare  <!ENTITY xxe SYSTEM \"file:///etc/passwd\">  in a DOCTYPE, then reference  &xxe;  in an element.",
+        "Wrap it:  <!DOCTYPE r [<!ENTITY xxe SYSTEM \"file:///etc/passwd\">]>  then put  &xxe;  inside a tag."
+      ]},
+  c10:{tier:'JWT',name:'None Shall Pass',cat:'jwt alg confusion',idx:'Target 10',
+      title:'None Shall Pass', target:'Authorization: Bearer …  ·  corp-intranet.local',
+      blurb:'A JWT the server verifies — unless you tell it not to.',
+      obj:'This session is a signed <b>JWT</b>, but the server still accepts the <code>alg: none</code> algorithm — so it\'ll skip signature verification if you ask. Forge an admin token it can\'t reject.',
+      hints:[
+        "A JWT is three base64url parts: header.payload.signature. The header names the algorithm the server verifies with.",
+        "Set the header's alg to \"none\" and a vulnerable server treats the token as unsigned — no signature check.",
+        "Set header alg to \"none\", set payload role to \"admin\", and drop the signature (empty after the last dot)."
+      ]},
+};
+
+/* ==================== DEBRIEFS ==================== */
+const DEBRIEF={
+  c1:`The query interpolates raw input, so <code>' OR '1'='1</code> turns the WHERE clause into a tautology and the row set is no longer empty. <code>admin'--</code> instead comments out the <code>AND pass=…</code> check entirely.
+    <div class="defense"><div class="lbl">The fix</div>Use <b>parameterized queries</b> / prepared statements — bind values so input can never change the query's structure. An ORM does this by default. Never concatenate user input into SQL.</div>`,
+  c2:`The session is base64-encoded JSON with <b>no integrity protection</b>. Anyone can decode, edit <code>role</code>, and re-encode. The server trusted a client-controlled claim.
+    <div class="defense"><div class="lbl">The fix</div>Sign tokens server-side (a real <b>JWT</b> with HMAC/RS256, or a signed session cookie). Verify the signature on every request. Better still, keep authorization state server-side and hand the client only an opaque, random session id.</div>`,
+  c3:`Classic <b>IDOR</b> — an object reference (<code>id</code>) is supplied by the client and the server returns it without checking that the caller is authorized to see it.
+    <div class="defense"><div class="lbl">The fix</div>Enforce an <b>ownership/authorization check</b> on every object access: does <em>this</em> authenticated user have rights to <em>this</em> record? Don't rely on unguessable ids alone. Scope queries to the current user server-side.</div>`,
+  c4:`The app reflects input into HTML without <b>output encoding</b>, so <code>&lt;script&gt;</code> or an <code>onerror</code> handler executes in the victim's session — enough to steal cookies, keystrokes, or act as them.
+    <div class="defense"><div class="lbl">The fix</div><b>Contextually encode</b> all output (HTML-escape <code>&lt; &gt; &amp; " '</code>). Add a strict <b>Content-Security-Policy</b> so injected inline script won't run, and set sensitive cookies <code>HttpOnly</code>.</div>`,
+  c5:`<b>SSRF</b> — the server makes an outbound request to a user-controlled URL with no restrictions, so you borrow the server's network position to reach things you can't: <code>localhost</code>, private ranges, and the cloud metadata endpoint at <code>169.254.169.254</code> that hands out credentials.
+    <div class="defense"><div class="lbl">The fix</div><b>Allow-list</b> permitted destinations, resolve the hostname and <b>block private/link-local IP ranges</b> (including after redirects and DNS rebinding), and disable unused URL schemes. On cloud, enforce IMDSv2 / block metadata access from workloads.</div>`,
+  c6:`<b>Command injection</b> — user input is concatenated into a string that's handed to a shell, so shell metacharacters (<code>;</code> <code>&amp;&amp;</code> <code>|</code> <code>$( )</code>) let you append your own command to the ping.
+    <div class="defense"><div class="lbl">The fix</div><b>Never build a shell string from input.</b> Call the program directly with an <b>argument array</b> (e.g. <code>execFile("ping",["-c","1",host])</code>) so there's no shell to inject into, and validate the input against a strict pattern.</div>`,
+  c7:`<b>Path traversal</b> — the filename is concatenated onto a base path with no normalization, so <code>../</code> sequences climb out of the intended directory to anywhere the process can read.
+    <div class="defense"><div class="lbl">The fix</div>Resolve the final path and confirm it's still <b>inside</b> the intended base directory (canonicalize, then check the prefix). Decode before validating, reject <code>..</code>, and prefer an ID→file map over user-supplied paths.</div>`,
+  c8:`<b>Server-side template injection</b> — input is rendered as part of the template source, so the engine evaluates it. <code>{{7*7}}</code> becoming <code>49</code> proves arbitrary evaluation, which in most engines escalates to full remote code execution through object internals.
+    <div class="defense"><div class="lbl">The fix</div>Never build templates from user input. Pass input as <b>data</b> to a fixed template (<code>render(tpl, {name})</code>), and use a sandboxed / logic-less engine. Untrusted input must never reach the template compiler.</div>`,
+  c9:`<b>XXE</b> — the XML parser resolves external entities, so a <code>SYSTEM</code> entity pointed at <code>file://</code> reads local files (and can reach internal URLs, à la SSRF).
+    <div class="defense"><div class="lbl">The fix</div><b>Disable DTDs and external entities</b> in the parser (e.g. <code>disallow-doctype-decl</code>, external entities off). It's a one-line hardening in most XML libraries — and prefer JSON where you can.</div>`,
+  c10:`<b>JWT alg confusion</b> — the server honors the token's own <code>alg</code> header. Set it to <code>none</code> and a naive verifier treats the token as unsigned, accepting whatever payload you supply — instant admin.
+    <div class="defense"><div class="lbl">The fix</div><b>Pin the algorithm server-side</b> — never trust the token's alg header. Allow-list a single algorithm (e.g. <code>RS256</code>), reject <code>none</code>, and verify the signature on every request with a key the client never sees.</div>`,
+};
+
+/* ==================== SHARED HELPERS ==================== */
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function capture(id, dropEl){
+  const first = !state.captured[id];
+  state.captured[id]=true;
+  syncStatus(); if(document.getElementById('chips')) renderChips();
+  if(dropEl){
+    const flag = FLAGS[id];
+    const reduce = window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+    dropEl.textContent='';
+    if(reduce || !first){ dropEl.textContent='✓ flag captured  '+flag; }
+    else {
+      const full='✓ flag captured  '+flag; let i=0;
+      (function type(){ dropEl.textContent=full.slice(0,i++);
+        if(i<=full.length) setTimeout(type, 14); })();
+    }
+  }
+  maybeCleared();
+}
+function maybeCleared(){
+  const stage=document.getElementById('stage');
+  if(!stage) return;
+  if(IDS.every(k=>state.captured[k]) && !document.getElementById('clearedBanner')){
+    stage.insertAdjacentHTML('beforeend',
+      `<div class="cleared" id="clearedBanner"><div class="big">Range cleared — <span class="amber">${IDS.length}/${IDS.length} flags</span></div>
+       <div class="sub">You've broken every class in the range — injection, broken auth, access control, XSS, SSRF, command injection, path traversal, template injection, XXE, and JWT confusion. That's a serious cross-section of real-world web exploitation.
+       <br><br><a href="#/board" onclick="go('#/board');return false;">Submit your run to the leaderboard →</a>  ·  <a href="#/learn" onclick="go('#/learn');return false;">where to go next →</a></div></div>`);
+  }
+}
+function syncStatus(){
+  const n=IDS.filter(k=>state.captured[k]).length;
+  const sc=IDS.reduce((a,k)=>a+(state.captured[k]?POINTS[k]:0),0);
+  const fn=document.getElementById('flagN'), se=document.getElementById('score');
+  if(fn) fn.textContent=n; if(se) se.textContent=sc;
+}
+function renderChips(){
+  const c=document.getElementById('chips'); if(!c) return; c.innerHTML='';
+  IDS.forEach(id=>{
+    const m=CH[id], done=state.captured[id], on=state.active===id;
+    const b=document.createElement('button');
+    b.className='chip'+(on?' on':'')+(done?' done':'');
+    b.innerHTML=`<div class="row1"><span class="tier">${m.tier}</span>
+      <span class="name">${m.name}</span><span class="mark">${done?'◆':'◇'}</span></div>
+      <div class="cat">${m.cat}</div>`;
+    b.onclick=()=>{ state.active=id; renderRange(); window.scrollTo(0,0); };
+    c.appendChild(b);
+  });
+}
+function briefHTML(m){
+  return `<div class="brief"><div class="idx">${m.idx}</div>
+    <h2>${m.title}</h2><div class="target mono">${m.target}</div></div>
+    <div class="objective">${m.obj}</div>`;
+}
+function auxHTML(id){
+  const m=CH[id];
+  const hints=m.hints.map((h,i)=>`<div class="hint-line" data-h="${i}" style="display:none">
+     <span class="n">HINT ${i+1}</span>${h}</div>`).join('');
+  return `<div class="aux">
+    <div class="box"><div class="box-h"><span class="ic">?</span>Hints</div>
+      <div class="box-c"><div id="hintbox-${id}">${hints}</div>
+        <button class="btn ghost rng" id="hintbtn-${id}" style="margin-top:10px">Reveal a hint</button></div></div>
+    <div class="box"><div class="box-h"><span class="ic">§</span>Debrief</div>
+      <div class="box-c"><details><summary><span class="btn ghost rng" style="display:inline-block">Show solution &amp; the fix</span></summary>
+        <div class="debrief-c" style="margin-top:12px">${DEBRIEF[id]}</div></details></div></div>
+  </div>`;
+}
+function wireHints(id){
+  let shown=0; const total=CH[id].hints.length;
+  const btn=document.getElementById('hintbtn-'+id);
+  btn.onclick=()=>{
+    const box=document.getElementById('hintbox-'+id);
+    if(shown<total){ box.querySelector(`[data-h="${shown}"]`).style.display='block'; shown++; }
+    if(shown>=total){ btn.textContent='All hints shown'; btn.disabled=true; btn.style.opacity=.5; }
+    else btn.textContent='Reveal next hint';
+  };
+}
+
+/* ==================== CHALLENGE RENDERERS ==================== */
+function renderC1(stage){
+  const m=CH.c1;
+  stage.innerHTML=briefHTML(m)+`
+    <div class="target-app"><div class="ta-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="ta-url mono">https://corp-intranet.local/login</span></div>
+      <div class="ta-body">
+        <div class="fld-wrap"><label class="fld">Username</label>
+          <input class="txt" id="c1u" autocomplete="off" spellcheck="false" placeholder="username"></div>
+        <div class="fld-wrap"><label class="fld">Password</label>
+          <input class="txt" id="c1p" autocomplete="off" spellcheck="false" placeholder="password"></div>
+        <div class="btn-row"><button class="btn rng" id="c1go">Log in</button>
+          <span class="mono" style="font-size:11px;color:var(--faint)">sends the request below</span></div>
+      </div></div>
+    <div class="glass" id="c1glass"><div class="glass-head"><span class="eye">interpreter · what the database receives</span>
+      <span class="tag">MySQL</span></div><div class="glass-body" id="c1q"></div></div>`+auxHTML('c1');
+  const u=document.getElementById('c1u'), p=document.getElementById('c1p'),
+        q=document.getElementById('c1q'), glass=document.getElementById('c1glass');
+  function paint(){
+    q.innerHTML=`<span class="kw">SELECT</span> * <span class="kw">FROM</span> users\n`+
+      `<span class="kw">WHERE</span> user = <span class="str">'</span><span class="inject">${esc(u.value)||' '}</span><span class="str">'</span>\n`+
+      `  <span class="kw">AND</span> pass = <span class="str">'</span><span class="inject">${esc(p.value)||' '}</span><span class="str">'</span>;`;
+  }
+  function run(){
+    const r=evalSqlBypass(u.value,p.value);
+    glass.classList.remove('hit','blocked'); paint();
+    if(r.bypass){
+      glass.classList.add('hit');
+      q.insertAdjacentHTML('beforeend',`<div class="resolve"><span class="ok">→ 1 row returned · WHERE clause satisfied without valid credentials</span>\n<span class="ok">→ authenticated as</span> admin@corp\n<div class="flagdrop" id="c1drop"></div></div>`);
+      capture('c1',document.getElementById('c1drop'));
+    } else {
+      glass.classList.add('blocked');
+      const why = !r.quoteBreak ? "input stayed inside the quotes — the credentials simply don't match"
+                : "quote broke out, but the condition isn't always-true and the password check still applies";
+      q.insertAdjacentHTML('beforeend',`<div class="resolve"><span class="no">→ 0 rows · login rejected</span>\n<span style="color:var(--faint)">${why}</span></div>`);
+    }
+  }
+  u.oninput=paint; p.oninput=paint; paint();
+  document.getElementById('c1go').onclick=run;
+  [u,p].forEach(el=>el.addEventListener('keydown',e=>{if(e.key==='Enter')run();}));
+  wireHints('c1');
+}
+
+function renderC2(stage){
+  const m=CH.c2; const initial={user:'guest',role:'visitor',iat:1717000000};
+  stage.innerHTML=briefHTML(m)+`
+    <div class="target-app"><div class="ta-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="ta-url mono">https://corp-intranet.local/dashboard</span></div>
+      <div class="ta-body"><div id="c2panel" class="mono" style="font-size:13.5px;color:var(--dim)">loading session…</div></div></div>
+    <div class="aux" style="margin-bottom:18px">
+      <div class="box"><div class="box-h"><span class="ic">⌘</span>session cookie (raw)</div>
+        <div class="box-c"><textarea class="txt" id="c2cookie" rows="3" spellcheck="false"></textarea>
+          <button class="btn rng" id="c2apply" style="margin-top:10px">Apply cookie &amp; reload</button></div></div>
+      <div class="box"><div class="box-h"><span class="ic">{}</span>decoded — edit me</div>
+        <div class="box-c"><textarea class="txt" id="c2json" rows="3" spellcheck="false"></textarea>
+          <div class="mono" style="font-size:10.5px;color:var(--faint);margin-top:8px">edits here re-encode the cookie automatically</div></div></div>
+    </div>
+    <div class="glass" id="c2glass" style="display:none"><div class="glass-head"><span class="eye">interpreter · role the server granted</span><span class="tag">session</span></div>
+      <div class="glass-body" id="c2out"></div></div>`+auxHTML('c2');
+  const cookie=document.getElementById('c2cookie'), json=document.getElementById('c2json'), panel=document.getElementById('c2panel');
+  cookie.value=b64encode(initial); json.value=JSON.stringify(initial,null,0);
+  function renderPanel(obj){
+    const admin = obj && obj.role==='admin';
+    panel.innerHTML = obj
+      ? `Signed in as <span style="color:var(--ink)">${esc(String(obj.user))}</span> · role=<span style="color:${admin?'var(--green)':'var(--amber)'}">${esc(String(obj.role))}</span>`
+        + (admin ? `<div style="margin-top:10px;color:var(--green)">▸ Admin console unlocked.</div>`
+                 : `<div style="margin-top:10px;color:var(--faint)">▸ Admin console locked — visitors can't enter.</div>`)
+      : `<span style="color:var(--red)">malformed session cookie — could not parse</span>`;
+    return admin;
+  }
+  function apply(){
+    const obj=b64decode(cookie.value);
+    const glass=document.getElementById('c2glass'), out=document.getElementById('c2out');
+    glass.style.display='block'; glass.classList.remove('hit','blocked');
+    const admin=renderPanel(obj);
+    if(obj){ json.value=JSON.stringify(obj,null,0); }
+    if(admin){
+      glass.classList.add('hit');
+      out.innerHTML=`role = "admin"  ✓ accepted (no signature to verify)\n<div class="flagdrop" id="c2drop"></div>`;
+      capture('c2',document.getElementById('c2drop'));
+    } else {
+      glass.classList.add(obj?'':'blocked');
+      out.innerHTML= obj ? `role = "${esc(String(obj.role))}"  · not privileged` : `<span class="no">could not decode cookie</span>`;
+    }
+  }
+  json.oninput=()=>{ try{ const o=JSON.parse(json.value); cookie.value=b64encode(o); }catch(e){} };
+  document.getElementById('c2apply').onclick=apply;
+  renderPanel(initial); wireHints('c2');
+}
+
+function renderC3(stage){
+  const m=CH.c3;
+  stage.innerHTML=briefHTML(m)+`
+    <div class="target-app"><div class="ta-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="ta-url mono">https://corp-intranet.local/account</span></div>
+      <div class="ta-body"><label class="fld">Requested account id</label>
+        <div class="btn-row" style="margin-bottom:4px">
+          <div class="stepper"><button id="c3dn" aria-label="decrease id">–</button>
+            <span class="id-view" id="c3id">2001</span><button id="c3up" aria-label="increase id">+</button></div>
+          <button class="btn rng" id="c3go">Send request</button></div>
+      </div></div>
+    <div class="glass" id="c3glass"><div class="glass-head"><span class="eye">interpreter · server response</span><span class="tag">GET</span></div>
+      <div class="glass-body" id="c3out"></div></div>`+auxHTML('c3');
+  let id=2001;
+  const idv=document.getElementById('c3id'), out=document.getElementById('c3out'), glass=document.getElementById('c3glass');
+  function send(){
+    glass.classList.remove('hit','blocked');
+    const acct=ACCOUNTS[id];
+    let head=`<span class="kw">GET</span> /api/account?id=${id}  <span style="color:var(--faint)">→ 200 OK</span>\n\n`;
+    if(!acct){ glass.classList.add('blocked'); out.innerHTML=head+`<span class="no">{ "error": "no such account" }</span>`; return; }
+    const body=`{\n  "id": ${id},\n  "name": "${acct.name}",\n  "role": "${acct.role}",\n  "note": "${esc(acct.note)}"\n}`;
+    if(id===2003){
+      glass.classList.add('hit');
+      out.innerHTML=head+body.replace(acct.note,`<span style="color:var(--green);font-weight:700">${esc(acct.note)}</span>`)+`\n<div class="flagdrop" id="c3drop"></div>`;
+      capture('c3',document.getElementById('c3drop'));
+    } else if(id===2001){
+      out.innerHTML=head+body+`\n<span style="color:var(--faint)">that's you — try reading someone else's record</span>`;
+    } else {
+      out.innerHTML=head+body+`\n<span style="color:var(--amber)">you just read an account that isn't yours. keep going.</span>`;
+    }
+  }
+  document.getElementById('c3up').onclick=()=>{id++;idv.textContent=id;};
+  document.getElementById('c3dn').onclick=()=>{id=Math.max(1990,id-1);idv.textContent=id;};
+  document.getElementById('c3go').onclick=send;
+  wireHints('c3');
+}
+
+function renderC4(stage){
+  const m=CH.c4;
+  stage.innerHTML=briefHTML(m)+`
+    <div class="target-app"><div class="ta-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="ta-url mono">https://corp-intranet.local/search</span></div>
+      <div class="ta-body"><label class="fld">Search query</label>
+        <div class="fld-wrap"><input class="txt" id="c4q" autocomplete="off" spellcheck="false" placeholder="search the intranet…"></div>
+        <div class="btn-row"><button class="btn rng" id="c4go">Search</button></div>
+      </div></div>
+    <div class="glass" id="c4glass"><div class="glass-head"><span class="eye">interpreter · HTML the browser parses</span><span class="tag">text/html</span></div>
+      <div class="glass-body" id="c4src"></div></div>`+auxHTML('c4');
+  const inp=document.getElementById('c4q'), src=document.getElementById('c4src'), glass=document.getElementById('c4glass');
+  function paint(){
+    src.innerHTML=`&lt;div class="results"&gt;\n  &lt;p&gt;Results for: <span class="inject">${esc(inp.value)||' '}</span>&lt;/p&gt;\n&lt;/div&gt;`;
+  }
+  function run(){
+    const r=evalXss(inp.value);
+    glass.classList.remove('hit','blocked'); paint();
+    if(r.exec){
+      glass.classList.add('hit');
+      src.insertAdjacentHTML('beforeend',`\n<div class="resolve"><span class="ok">⚡ injected node executed in the victim's browser</span>\n<span class="ok">→ document.cookie exfiltrated to attacker</span>\n<span style="color:var(--faint)">(simulated — in a real target this JavaScript runs)</span><div class="flagdrop" id="c4drop"></div></div>`);
+      capture('c4',document.getElementById('c4drop'));
+    } else {
+      glass.classList.add('blocked');
+      const why = /<[a-z]/i.test(inp.value) ? "markup was injected, but nothing here executes JavaScript — that's not XSS yet"
+                                            : "input rendered as plain text — no HTML injected";
+      src.insertAdjacentHTML('beforeend',`\n<div class="resolve"><span class="no">→ page rendered · no script executed</span>\n<span style="color:var(--faint)">${why}</span></div>`);
+    }
+  }
+  inp.oninput=paint; document.getElementById('c4go').onclick=run;
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')run();});
+  paint(); wireHints('c4');
+}
+
+function renderC5(stage){
+  const m=CH.c5;
+  stage.innerHTML=briefHTML(m)+`
+    <div class="target-app"><div class="ta-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="ta-url mono">https://corp-intranet.local/preview</span></div>
+      <div class="ta-body"><label class="fld">URL to preview</label>
+        <div class="fld-wrap"><input class="txt" id="c5u" autocomplete="off" spellcheck="false" placeholder="https://example.com"></div>
+        <div class="btn-row"><button class="btn rng" id="c5go">Fetch preview</button>
+          <span class="mono" style="font-size:11px;color:var(--faint)">the server fetches it, not your browser</span></div>
+      </div></div>
+    <div class="glass" id="c5glass"><div class="glass-head"><span class="eye">interpreter · request the server makes</span><span class="tag">outbound</span></div>
+      <div class="glass-body" id="c5out"></div></div>`+auxHTML('c5');
+  const inp=document.getElementById('c5u'), out=document.getElementById('c5out'), glass=document.getElementById('c5glass');
+  function paint(){
+    out.innerHTML=`<span class="kw">server</span>.fetch(<span class="str">"</span><span class="inject">${esc(inp.value)||' '}</span><span class="str">"</span>)`;
+  }
+  function run(){
+    const r=evalSsrf(inp.value);
+    glass.classList.remove('hit','blocked'); paint();
+    if(!inp.value.trim()){ return; }
+    if(r.internal){
+      glass.classList.add('hit');
+      out.insertAdjacentHTML('beforeend',`\n\n<span class="ok">→ resolved to internal host</span> ${esc(r.host)}\n<span class="ok">→ 200 OK · the server reached an address you never could</span>\n<span style="color:var(--faint)">{ "iam-role":"web-app-prod", "AccessKeyId":"AKIA…", "SecretAccessKey":"…" }</span>\n<div class="flagdrop" id="c5drop"></div>`);
+      capture('c5',document.getElementById('c5drop'));
+    } else {
+      glass.classList.add('blocked');
+      const why = r.parsed ? `${esc(r.host||'that host')} is a public address — the server can reach it, but so can you. No privilege gained.`
+                           : `couldn't parse that as a URL.`;
+      out.insertAdjacentHTML('beforeend',`\n\n<span class="no">→ fetched an external page</span>\n<span style="color:var(--faint)">${why}</span>`);
+    }
+  }
+  inp.oninput=paint; document.getElementById('c5go').onclick=run;
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')run();});
+  paint(); wireHints('c5');
+}
+
+function renderC6(stage){
+  const m=CH.c6;
+  stage.innerHTML=briefHTML(m)+`
+    <div class="target-app"><div class="ta-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="ta-url mono">https://corp-intranet.local/tools/ping</span></div>
+      <div class="ta-body"><label class="fld">Host to ping</label>
+        <div class="fld-wrap"><input class="txt" id="c6u" autocomplete="off" spellcheck="false" placeholder="8.8.8.8"></div>
+        <div class="btn-row"><button class="btn rng" id="c6go">Run ping</button></div>
+      </div></div>
+    <div class="glass" id="c6glass"><div class="glass-head"><span class="eye">interpreter · shell command executed</span><span class="tag">/bin/sh</span></div>
+      <div class="glass-body" id="c6out"></div></div>`+auxHTML('c6');
+  const inp=document.getElementById('c6u'), out=document.getElementById('c6out'), glass=document.getElementById('c6glass');
+  function paint(){
+    out.innerHTML=`<span class="str">$</span> ping -c 1 <span class="inject">${esc(inp.value)||' '}</span>`;
+  }
+  function run(){
+    const r=evalCmdInjection(inp.value);
+    glass.classList.remove('hit','blocked'); paint();
+    if(!inp.value.trim()){ return; }
+    if(r.injected){
+      glass.classList.add('hit');
+      out.insertAdjacentHTML('beforeend',`\n\n<span style="color:var(--faint)">PING 8.8.8.8: 56 data bytes — 1 packets transmitted, 1 received</span>\n<span class="ok">→ shell continued past the ping and ran your command</span>\n<span style="color:var(--faint)">uid=0(root) gid=0(root)</span>\n<div class="flagdrop" id="c6drop"></div>`);
+      capture('c6',document.getElementById('c6drop'));
+    } else {
+      glass.classList.add('blocked');
+      out.insertAdjacentHTML('beforeend',`\n\n<span style="color:var(--faint)">PING ${esc(inp.value)}: 56 data bytes…</span>\n<span class="no">→ ran as a single ping · no command broke out</span>\n<span style="color:var(--faint)">you need a shell metacharacter to end the ping and start your own command.</span>`);
+    }
+  }
+  inp.oninput=paint; document.getElementById('c6go').onclick=run;
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')run();});
+  paint(); wireHints('c6');
+}
+
+function renderC7(stage){
+  const m=CH.c7;
+  stage.innerHTML=briefHTML(m)+`
+    <div class="target-app"><div class="ta-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="ta-url mono">https://corp-intranet.local/download</span></div>
+      <div class="ta-body"><label class="fld">File to download</label>
+        <div class="fld-wrap"><input class="txt" id="c7f" autocomplete="off" spellcheck="false" placeholder="report.pdf"></div>
+        <div class="btn-row"><button class="btn rng" id="c7go">Download</button></div>
+      </div></div>
+    <div class="glass" id="c7glass"><div class="glass-head"><span class="eye">interpreter · file the server opens</span><span class="tag">fs.readFile</span></div>
+      <div class="glass-body" id="c7out"></div></div>`+auxHTML('c7');
+  const inp=document.getElementById('c7f'), out=document.getElementById('c7out'), glass=document.getElementById('c7glass');
+  function paint(){ out.innerHTML=`<span class="kw">open</span>(<span class="str">"/var/www/files/</span><span class="inject">${esc(inp.value)||' '}</span><span class="str">"</span>)`; }
+  function run(){
+    const r=evalPathTraversal(inp.value);
+    glass.classList.remove('hit','blocked'); paint();
+    if(!inp.value.trim()) return;
+    if(r.pwned){
+      glass.classList.add('hit');
+      out.insertAdjacentHTML('beforeend',`\n\n<span class="ok">→ resolved outside /var/www/files — reading a system file</span>\n<span style="color:var(--faint)">root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\n…</span>\n<div class="flagdrop" id="c7drop"></div>`);
+      capture('c7',document.getElementById('c7drop'));
+    } else {
+      glass.classList.add('blocked');
+      out.insertAdjacentHTML('beforeend',`\n\n<span class="no">→ served /var/www/files/${esc(inp.value)} · still inside the sandbox</span>\n<span style="color:var(--faint)">you haven't climbed out of the files directory yet.</span>`);
+    }
+  }
+  inp.oninput=paint; document.getElementById('c7go').onclick=run;
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')run();});
+  paint(); wireHints('c7');
+}
+
+function renderC8(stage){
+  const m=CH.c8;
+  stage.innerHTML=briefHTML(m)+`
+    <div class="target-app"><div class="ta-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="ta-url mono">https://corp-intranet.local/greet</span></div>
+      <div class="ta-body"><label class="fld">Your name</label>
+        <div class="fld-wrap"><input class="txt" id="c8n" autocomplete="off" spellcheck="false" placeholder="Ada"></div>
+        <div class="btn-row"><button class="btn rng" id="c8go">Greet me</button></div>
+      </div></div>
+    <div class="glass" id="c8glass"><div class="glass-head"><span class="eye">interpreter · template the engine renders</span><span class="tag">Jinja2</span></div>
+      <div class="glass-body" id="c8out"></div></div>`+auxHTML('c8');
+  const inp=document.getElementById('c8n'), out=document.getElementById('c8out'), glass=document.getElementById('c8glass');
+  function paint(){ out.innerHTML=`template:  Hello, {{ name }}\ninput:     name = <span class="inject">${esc(inp.value)||' '}</span>`; }
+  function run(){
+    const r=evalSsti(inp.value);
+    glass.classList.remove('hit','blocked'); paint();
+    if(!inp.value.trim()) return;
+    if(r.pwned){
+      glass.classList.add('hit');
+      const rendered = r.result!=null ? ('Hello, '+r.result) : 'Hello, [engine internals reached]';
+      out.insertAdjacentHTML('beforeend',`\n\n<span class="ok">→ rendered:</span> ${esc(String(rendered))}\n<span class="ok">→ the engine evaluated your expression — that's code execution</span>\n<div class="flagdrop" id="c8drop"></div>`);
+      capture('c8',document.getElementById('c8drop'));
+    } else {
+      glass.classList.add('blocked');
+      out.insertAdjacentHTML('beforeend',`\n\n<span class="no">→ rendered:</span> Hello, ${esc(inp.value)}\n<span style="color:var(--faint)">printed as text — you need an expression the engine will evaluate, not a plain word.</span>`);
+    }
+  }
+  inp.oninput=paint; document.getElementById('c8go').onclick=run;
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')run();});
+  paint(); wireHints('c8');
+}
+
+function renderC9(stage){
+  const m=CH.c9;
+  const sample='<?xml version="1.0"?>\n<contacts>\n  <contact>Ada Lovelace</contact>\n</contacts>';
+  stage.innerHTML=briefHTML(m)+`
+    <div class="target-app"><div class="ta-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="ta-url mono">https://corp-intranet.local/import</span></div>
+      <div class="ta-body"><label class="fld">Contacts XML</label>
+        <div class="fld-wrap"><textarea class="txt" id="c9x" rows="6" spellcheck="false"></textarea></div>
+        <div class="btn-row"><button class="btn rng" id="c9go">Import</button></div>
+      </div></div>
+    <div class="glass" id="c9glass"><div class="glass-head"><span class="eye">interpreter · what the XML parser resolves</span><span class="tag">libxml</span></div>
+      <div class="glass-body" id="c9out"></div></div>`+auxHTML('c9');
+  const inp=document.getElementById('c9x'), out=document.getElementById('c9out'), glass=document.getElementById('c9glass');
+  inp.value=sample;
+  function run(){
+    const r=evalXxe(inp.value);
+    glass.classList.remove('hit','blocked');
+    if(r.pwned){
+      glass.classList.add('hit');
+      out.innerHTML=`<span class="kw">parse</span>(xml) · external entities enabled\n<span class="ok">→ &xxe; resolved to file:///etc/passwd</span>\n<span style="color:var(--faint)">root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\n…</span>\n<div class="flagdrop" id="c9drop"></div>`;
+      capture('c9',document.getElementById('c9drop'));
+    } else {
+      glass.classList.add('blocked');
+      const why = /<!ENTITY/i.test(inp.value) ? 'entity found, but no external SYSTEM/PUBLIC reference to a file:// or http:// resource'
+                : 'parsed as plain contacts — no DOCTYPE or external entity declared';
+      out.innerHTML=`<span class="kw">parse</span>(xml)\n<span class="no">→ ${why}</span>\n<span style="color:var(--faint)">declare a DOCTYPE with an ENTITY pointing SYSTEM at file://, then reference it in an element.</span>`;
+    }
+  }
+  document.getElementById('c9go').onclick=run;
+  wireHints('c9');
+}
+
+function renderC10(stage){
+  const m=CH.c10;
+  const hdr0={alg:'HS256',typ:'JWT'}, pl0={user:'guest',role:'user'}, sig0='c2lnbmF0dXJl';
+  stage.innerHTML=briefHTML(m)+`
+    <div class="target-app"><div class="ta-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="ta-url mono">https://corp-intranet.local/api/me</span></div>
+      <div class="ta-body"><div id="c10panel" class="mono" style="font-size:13.5px;color:var(--dim)">verifying token…</div></div></div>
+    <div class="aux" style="margin-bottom:14px">
+      <div class="box"><div class="box-h"><span class="ic">{}</span>header — edit me</div>
+        <div class="box-c"><textarea class="txt" id="c10h" rows="2" spellcheck="false"></textarea></div></div>
+      <div class="box"><div class="box-h"><span class="ic">{}</span>payload — edit me</div>
+        <div class="box-c"><textarea class="txt" id="c10p" rows="2" spellcheck="false"></textarea></div></div>
+    </div>
+    <div class="target-app" style="margin-bottom:18px"><div class="ta-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="ta-url mono">token · header.payload.signature</span></div>
+      <div class="ta-body"><textarea class="txt" id="c10t" rows="3" spellcheck="false"></textarea>
+        <div class="btn-row"><button class="btn rng" id="c10go">Send token</button>
+          <span class="mono" style="font-size:11px;color:var(--faint)">for alg:none, clear everything after the last dot</span></div>
+      </div></div>
+    <div class="glass" id="c10glass" style="display:none"><div class="glass-head"><span class="eye">interpreter · how the server verifies</span><span class="tag">jwt.verify</span></div>
+      <div class="glass-body" id="c10out"></div></div>`+auxHTML('c10');
+  const hE=document.getElementById('c10h'), pE=document.getElementById('c10p'), tE=document.getElementById('c10t'), panel=document.getElementById('c10panel');
+  hE.value=JSON.stringify(hdr0); pE.value=JSON.stringify(pl0);
+  function rebuild(){
+    let h=hdr0, p=pl0, ok=true;
+    try{ h=JSON.parse(hE.value); }catch(e){ ok=false; }
+    try{ p=JSON.parse(pE.value); }catch(e){ ok=false; }
+    if(ok){ const sig = String(h.alg||'').toLowerCase()==='none' ? '' : sig0; tE.value = b64urlEncode(h)+'.'+b64urlEncode(p)+'.'+sig; }
+  }
+  function renderPanel(){
+    const r=evalJwtNone(tE.value);
+    panel.innerHTML = r.header
+      ? `alg=<span style="color:${r.algNone?'var(--green)':'var(--amber)'}">${esc(String(r.header.alg||'?'))}</span> · role=<span style="color:${r.isAdmin?'var(--green)':'var(--amber)'}">${esc(String((r.payload&&r.payload.role)||'?'))}</span>`
+        + (r.pwned?`<div style="margin-top:10px;color:var(--green)">▸ Admin API unlocked.</div>`:`<div style="margin-top:10px;color:var(--faint)">▸ Admin API locked.</div>`)
+      : `<span style="color:var(--red)">invalid token</span>`;
+    return r;
+  }
+  function send(){
+    const glass=document.getElementById('c10glass'), out=document.getElementById('c10out');
+    glass.style.display='block'; glass.classList.remove('hit','blocked');
+    const r=renderPanel();
+    if(r.pwned){
+      glass.classList.add('hit');
+      out.innerHTML=`header.alg = "none"  → signature verification skipped\npayload.role = "admin"  ✓ accepted\n<div class="flagdrop" id="c10drop"></div>`;
+      capture('c10',document.getElementById('c10drop'));
+    } else {
+      glass.classList.add(r.header?'':'blocked');
+      const why = !r.header ? 'token could not be decoded'
+                : !r.algNone ? `alg is "${esc(String(r.header.alg||'?'))}" — the server verifies the signature, which won't match your edits`
+                : 'alg is none, but payload.role isn\'t "admin" yet';
+      out.innerHTML=`<span class="no">→ rejected</span>\n<span style="color:var(--faint)">${why}</span>`;
+    }
+  }
+  hE.oninput=rebuild; pE.oninput=rebuild;
+  document.getElementById('c10go').onclick=send;
+  rebuild(); renderPanel(); wireHints('c10');
+}
+
+const RENDERERS = {c1:renderC1,c2:renderC2,c3:renderC3,c4:renderC4,c5:renderC5,c6:renderC6,c7:renderC7,c8:renderC8,c9:renderC9,c10:renderC10};
+
+/* ==================== VIEWS ==================== */
+function renderRange(){
+  const v=document.getElementById('view');
+  v.innerHTML=`<div class="view"><div class="app">
+    <nav class="rail"><div class="lead">Targets</div><div class="chips" id="chips"></div></nav>
+    <main class="stage" id="stage"></main></div></div>`;
+  renderChips();
+  RENDERERS[state.active](document.getElementById('stage'));
+  maybeCleared();
+}
+
+function targetPreviewHTML(){
+  return IDS.map(id=>{const m=CH[id];return `<button class="tcard" onclick="openTarget('${id}')">
+    <div class="th"><span class="tier">${m.tier}</span><span class="num mono">${m.idx.replace('Target ','')}</span></div>
+    <div class="nm">${m.name}</div><div class="ds">${m.blurb}</div></button>`;}).join('');
+}
+
+function renderHome(){
+  const v=document.getElementById('view');
+  v.innerHTML=`<div class="view">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">The glass-box hacking range</div>
+        <h1>Learn how the web<br>gets <span class="hl">broken.</span></h1>
+        <p class="lede">Six deliberately-broken web apps. You break into each one for real — and <b>watch the exploit land</b> through the glass. Nothing here touches a live system. Free and open source.</p>
+        <div class="cta">
+          <a class="btn big" href="#/range" onclick="go('#/range');return false;">Enter the range →</a>
+          <a class="btn ghost big" href="#/how" onclick="go('#/how');return false;">How it works</a>
+        </div>
+      </div>
+      <div class="hero-demo" id="heroGlass">
+        <div class="hd-bar"><span class="d"></span><span class="d"></span><span class="d"></span>
+          <span class="lbl">live · what the database receives</span></div>
+        <div class="hd-body" id="heroBody"></div>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-eyebrow">Six targets</div>
+      <h2>The core of web exploitation</h2>
+      <p class="sub">Each target is one classic vulnerability class — the ones behind a huge share of real breaches. Pick any to start.</p>
+      <div class="tgrid">${targetPreviewHTML()}</div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-eyebrow">Why it's different</div>
+      <h2>You see the exploit execute</h2>
+      <div class="feats">
+        <div class="feat"><span class="fi">◫</span><h3>The glass box</h3><p>As you type a payload, you watch the exact string the machine interprets — the SQL, the decoded token, the raw HTML — with your injection lit up. You see <em>why</em> it breaks, not just that it did.</p></div>
+        <div class="feat"><span class="fi">✓</span><h3>Understanding, not memorizing</h3><p>Detectors accept the real family of working payloads and reject non-exploits — a bare <code>&lt;b&gt;</code> tag fails on purpose. You learn the technique, not one magic string.</p></div>
+        <div class="feat"><span class="fi">⛓</span><h3>Break it, then fix it</h3><p>Every target ends with the defense: parameterized queries, signed tokens, allow-lists, output encoding. Breaking these teaches you never to ship them.</p></div>
+      </div>
+    </section>
+
+    <div class="band"><div class="band-in">
+      <h2>Ready to break something?</h2>
+      <p>No signup. No setup. Runs entirely in your browser.</p>
+      <a class="btn big" href="#/range" onclick="go('#/range');return false;">Enter the range →</a>
+    </div></div>
+  </div>`;
+  runHero();
+}
+
+function renderHow(){
+  const v=document.getElementById('view');
+  v.innerHTML=`<div class="view"><div class="wrap page">
+    <div class="kicker">How it works</div>
+    <h1>A see-through hacking range</h1>
+    <p class="intro">Pwnzie is a client-side training range. Every target is a faithful simulation — the vulnerable query, token, or HTML is reconstructed in JavaScript so you can exploit it for real, but nothing ever touches a live system or network.</p>
+
+    <h2>The signature: the glass box</h2>
+    <p>Most practice tools tell you whether you got in. Pwnzie shows you the mechanism. As you compose a payload, the target re-renders <b>the exact artifact the backend interprets</b> — the assembled SQL string, the decoded session token, the raw HTML the browser parses, the outbound request the server makes — with your injection highlighted. The instant it crosses the trust boundary, the panel resolves and the flag drops. That live view of your input becoming the machine's instruction is the thing that makes exploitation click.</p>
+
+    <h2>How it's built</h2>
+    <div class="layers">
+      <div class="layer"><div class="n">1 · State</div><p>In-memory only. Tracks captured flags and score. No accounts, no storage, no tracking — refresh resets.</p></div>
+      <div class="layer"><div class="n">2 · Detectors</div><p>Pure functions decide if a payload actually works. One per vulnerability class, each accepting the real family of exploits and rejecting non-exploits.</p></div>
+      <div class="layer"><div class="n">3 · Render</div><p>Vanilla JavaScript, no framework, one self-contained file. Deploys to any static host as-is.</p></div>
+    </div>
+
+    <h2>It rewards understanding</h2>
+    <p>On the SQL target, <code>' OR '1'='1</code>, <code>admin'--</code>, and the parenthesized <code>') OR ('1'='1</code> all work — because they're all real techniques — while a lone quote correctly fails, since that's a syntax error, not a bypass. On the XSS target, injecting a <code>&lt;b&gt;</code> tag is rejected on purpose: markup isn't XSS until something <em>executes</em>. Those distinctions are exactly what the professional exams test.</p>
+
+    <h2>It's safe by construction</h2>
+    <p>There is no backend and no network. The "database", the "server", the "shell" — all mocked in JavaScript in your own browser tab. Nothing you type here reaches a real system. In the real world, the same techniques are only legal against systems you own or have explicit written permission to test. <a href="#/ethics" onclick="go('#/ethics');return false;">More on that →</a></p>
+
+    <div class="band" style="padding-left:0;padding-right:0;margin-top:28px"><div class="band-in">
+      <h2>See it for yourself</h2>
+      <p>Watch a payload cross the trust boundary.</p>
+      <a class="btn big" href="#/range" onclick="go('#/range');return false;">Enter the range →</a>
+    </div></div>
+  </div></div>`;
+}
+
+function renderLearn(){
+  const v=document.getElementById('view');
+  v.innerHTML=`<div class="view"><div class="wrap page">
+    <div class="kicker">Learn</div>
+    <h1>Pwnzie is step one</h1>
+    <p class="intro">This range teaches the shape of the six core web vulnerabilities. When you've cleared it, here's where the same mechanics go deeper — the platforms and certifications the field actually runs on.</p>
+
+    <h2>Free platforms to practice on next</h2>
+    <div class="rcards">
+      <a class="rcard" href="https://portswigger.net/web-security" target="_blank" rel="noopener"><div class="rt">PortSwigger Web Security Academy <span class="arw">↗</span></div><div class="rd">Free, authoritative labs from the makers of Burp Suite. The direct next step from these six targets — same classes, far more depth.</div></a>
+      <a class="rcard" href="https://www.hackthebox.com" target="_blank" rel="noopener"><div class="rt">Hack The Box <span class="arw">↗</span></div><div class="rd">Realistic full-machine targets and guided paths. Where you go once you want less hand-holding.</div></a>
+      <a class="rcard" href="https://tryhackme.com" target="_blank" rel="noopener"><div class="rt">TryHackMe <span class="arw">↗</span></div><div class="rd">Gamified, beginner-friendly rooms with a scoreboard. A gentle on-ramp for broader pentest basics.</div></a>
+      <a class="rcard" href="https://play.picoctf.org" target="_blank" rel="noopener"><div class="rt">picoGym / picoCTF <span class="arw">↗</span></div><div class="rd">A free permanent archive of CTF-style challenges across every category. Great for capturing real flags.</div></a>
+    </div>
+
+    <h2>The certification path (web-first)</h2>
+    <p class="d">If you want this as a career, the web-first sequence is short. Roughly:</p>
+    <div class="road">
+      <div class="step"><span class="sn">1</span><div><div class="st">BSCP — Burp Suite Certified Practitioner</div><div class="sd">Cheap, hands-on, no prerequisites. The direct continuation of the PortSwigger path. Your fastest first real cert.</div></div></div>
+      <div class="step"><span class="sn">2</span><div><div class="st">OSCP — the industry gate</div><div class="sd">The credential recruiters filter on. Broadens you past web into networks, privilege escalation, and Active Directory.</div></div></div>
+      <div class="step"><span class="sn">3</span><div><div class="st">OSWE — advanced web exploitation</div><div class="sd">White-box source-code review to remote code execution. The specialization that turns "developer" into "web exploitation expert".</div></div></div>
+    </div>
+    <p class="d">Beyond web, an entire red-team branch opens up (OSEP, CRTO) — but that's a different lane for a different day.</p>
+
+    <div class="band" style="padding-left:0;padding-right:0;margin-top:28px"><div class="band-in">
+      <h2>Not done yet?</h2>
+      <p>Clear all six targets first — the muscle memory carries straight into the labs above.</p>
+      <a class="btn big" href="#/range" onclick="go('#/range');return false;">Back to the range →</a>
+    </div></div>
+  </div></div>`;
+}
+
+function renderEthics(){
+  const v=document.getElementById('view');
+  v.innerHTML=`<div class="view"><div class="wrap page">
+    <div class="kicker">Ethics &amp; license</div>
+    <h1>Practice here. Behave out there.</h1>
+    <p class="intro">Pwnzie exists so you can learn offensive web security without ever putting a real system, or another person, at risk.</p>
+
+    <h2>Everything here is simulated</h2>
+    <p>Every target is a mock built in JavaScript and runs entirely inside your browser tab. There is no backend, no database, and no network traffic. Nothing you type reaches a real server. You can't harm anything here even if you try — that's the point of a range.</p>
+
+    <h2>The real world is different</h2>
+    <p>The techniques you practice here — SQL injection, broken authentication, IDOR, XSS, SSRF, command injection — are, against systems you don't own, <b>illegal</b> in most of the world. Only ever test a system you own, or one you have <b>explicit written permission</b> to test (a signed engagement, a bug-bounty program's stated scope, or your own lab). "I was just learning" is not a legal defense. Learn the skill, then use it where you're authorized: bug bounties, pentest work, and your own projects.</p>
+
+    <h2>If you're finding real bugs</h2>
+    <p>Report them responsibly. Use the vendor's security contact or bug-bounty program, give them reasonable time to fix, and don't access or exfiltrate more than you need to prove the issue. That's the difference between a researcher and a defendant.</p>
+
+    <h2>Open source</h2>
+    <p>Pwnzie is free and released under the <b>MIT License</b>. Copy it, fork it, add your own targets, run it in a classroom — go ahead.</p>
+    <p class="d mono" style="font-size:12.5px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:14px;line-height:1.6">MIT License · Copyright © 2026 Brian Také (TMF Advisory LLC)<br><br>Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files, to deal in the Software without restriction, including the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies, subject to the inclusion of this copyright notice. The Software is provided "as is", without warranty of any kind.</p>
+
+    <div class="band" style="padding-left:0;padding-right:0;margin-top:28px"><div class="band-in">
+      <h2>Understood — let's go</h2>
+      <p>Six targets, all simulated, all yours to break.</p>
+      <a class="btn big" href="#/range" onclick="go('#/range');return false;">Enter the range →</a>
+    </div></div>
+  </div></div>`;
+}
+
+/* ==================== HERO ANIMATION ==================== */
+function runHero(){
+  const body=document.getElementById('heroBody'), glass=document.getElementById('heroGlass');
+  if(!body||!glass) return;
+  const reduce=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const payload="' OR '1'='1";
+  const baseQuery = inj => `<span class="kw">SELECT</span> * <span class="kw">FROM</span> users\n`+
+    `<span class="kw">WHERE</span> user = <span class="str">'</span><span class="inject">${inj}</span><span class="str">'</span>\n`+
+    `  <span class="kw">AND</span> pass = <span class="str">'</span><span style="color:var(--faint)">···</span><span class="str">'</span>;`;
+  const resolved = `\n\n<span class="ok">→ 1 row returned · authenticated as admin@corp</span>\n<span class="hero-flag">✓ FLAG{t4utology_walked_right_in}</span>`;
+  function alive(){ return document.getElementById('heroGlass'); }
+  function showStatic(){ glass.classList.add('hit'); body.innerHTML=baseQuery(payload)+resolved; }
+  if(reduce){ showStatic(); return; }
+  function loop(){
+    if(!alive()) return;
+    glass.classList.remove('hit');
+    let i=0;
+    (function type(){
+      if(!alive()) return;
+      const shown = payload.slice(0,i);
+      body.innerHTML = baseQuery(shown + '<span class="caret"></span>');
+      i++;
+      if(i<=payload.length){ setTimeout(type, 95); }
+      else { setTimeout(()=>{ if(!alive())return; body.innerHTML=baseQuery(payload); },200);
+             setTimeout(resolve, 620); }
+    })();
+  }
+  function resolve(){
+    if(!alive()) return;
+    glass.classList.add('hit');
+    body.innerHTML = baseQuery(payload)+resolved;
+    setTimeout(loop, 4400);
+  }
+  loop();
+}
+
+/* ==================== LEADERBOARD ==================== */
+/* ┌─────────────────────────────────────────────────────────────────────┐
+   │  Paste your Google Apps Script web-app /exec URL here.               │
+   │  Until it's set, the Leaderboard page shows a "not connected" notice.│
+   └─────────────────────────────────────────────────────────────────────┘ */
+const LEADERBOARD_URL = ""; // e.g. "https://script.google.com/macros/s/AKfy…/exec"
+
+let __jsonpN = 0;
+function jsonp(url){
+  return new Promise((resolve, reject)=>{
+    const cb = '__pwnzieCB_' + (++__jsonpN);
+    const sep = url.indexOf('?')>=0 ? '&' : '?';
+    const s = document.createElement('script');
+    const timer = setTimeout(()=>{ cleanup(); reject(new Error('timeout')); }, 8000);
+    function cleanup(){ clearTimeout(timer); try{ delete window[cb]; }catch(e){} s.remove(); }
+    window[cb] = (data)=>{ cleanup(); resolve(data); };
+    s.onerror = ()=>{ cleanup(); reject(new Error('load error')); };
+    s.src = url + sep + 'callback=' + cb + '&_=' + Date.now();
+    document.body.appendChild(s);
+  });
+}
+function submitScore(handle){
+  const flags = IDS.filter(k=>state.captured[k]).map(k=>FLAGS[k]);
+  return fetch(LEADERBOARD_URL, {
+    method:'POST', mode:'no-cors',
+    headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body: JSON.stringify({handle, flags})
+  });
+}
+function loadBoard(highlight){
+  const el=document.getElementById('lbBoard'); if(!el) return;
+  jsonp(LEADERBOARD_URL).then(data=>{
+    if(!document.getElementById('lbBoard')) return;
+    const board=(data&&data.board)||[];
+    if(!board.length){ el.innerHTML='<div class="board-loading mono">No entries yet — be the first name on the board.</div>'; return; }
+    el.innerHTML='<table class="board"><thead><tr><th>#</th><th>Handle</th><th class="r">Flags</th></tr></thead><tbody>'+
+      board.map(r=>{
+        const me = highlight && String(r.handle).toLowerCase()===String(highlight).toLowerCase();
+        const top = r.rank<=3 ? ' top' : '';
+        const done = r.flags>=r.total ? ' ★' : '';
+        return `<tr class="${me?'me':''}"><td class="rk${top}">${r.rank}</td><td class="hn">${esc(r.handle)}</td><td class="fl">${r.flags}/${r.total}${done}</td></tr>`;
+      }).join('')+'</tbody></table>';
+  }).catch(()=>{ const e2=document.getElementById('lbBoard'); if(e2) e2.innerHTML='<div class="board-loading mono">Couldn\'t reach the leaderboard backend. Double-check the /exec URL.</div>'; });
+}
+function renderBoard(){
+  const v=document.getElementById('view');
+  const myCount = IDS.filter(k=>state.captured[k]).length;
+  if(!LEADERBOARD_URL){
+    v.innerHTML=`<div class="view"><div class="wrap page">
+      <div class="kicker">Leaderboard</div><h1>Wall of the pwned</h1>
+      <p class="intro">A global board of everyone who's cleared the range. Submit the flags you've captured and see where you land.</p>
+      <div class="notice">The leaderboard backend isn't connected yet. Once the Google Apps Script <b>/exec</b> URL is wired into <b>LEADERBOARD_URL</b>, this page fills with live submissions — and only real captured flags count.</div>
+    </div></div>`;
+    return;
+  }
+  v.innerHTML=`<div class="view"><div class="wrap page">
+    <div class="kicker">Leaderboard</div><h1>Wall of the pwned</h1>
+    <p class="intro">Everyone who's taken on the range. Submit the flags you've captured — only real flags count, checked server-side.</p>
+    <div class="submit-box">
+      <div class="sb-row">
+        <input class="txt" id="lbHandle" maxlength="24" placeholder="your handle" spellcheck="false" autocomplete="off">
+        <button class="btn" id="lbSubmit">Submit ${myCount}/${IDS.length} flags</button>
+      </div>
+      <div class="sb-note mono" id="lbNote">You've captured <b>${myCount}/${IDS.length}</b>. ${myCount===0?'Go grab some in the range first — nothing to submit yet.':'Only the flags you actually captured will be counted.'}</div>
+    </div>
+    <div id="lbBoard" class="board-wrap"><div class="board-loading mono">loading the board…</div></div>
+  </div></div>`;
+  const btn=document.getElementById('lbSubmit');
+  btn.onclick=async ()=>{
+    const h=(document.getElementById('lbHandle').value||'').trim();
+    const note=document.getElementById('lbNote');
+    if(!h){ note.textContent='Enter a handle first.'; return; }
+    if(myCount===0){ note.textContent='Capture at least one flag in the range before submitting.'; return; }
+    btn.disabled=true; note.textContent='submitting…';
+    try{ await submitScore(h); }catch(e){}
+    setTimeout(()=>{ note.textContent='submitted ✓ — refreshing the board…'; btn.disabled=false; loadBoard(h); }, 1400);
+  };
+  loadBoard();
+}
+
+/* ==================== ROUTER ==================== */
+const ROUTES = {'#/':renderHome,'#/range':renderRange,'#/board':renderBoard,'#/how':renderHow,'#/learn':renderLearn,'#/ethics':renderEthics};
+function openTarget(id){ state.active=id; go('#/range'); }
+function go(hash){ if(location.hash===hash){ route(); } else { location.hash=hash; } window.scrollTo(0,0); }
+function route(){
+  const h = location.hash || '#/';
+  const fn = ROUTES[h] || renderHome;
+  document.getElementById('nav').classList.remove('open');
+  document.querySelectorAll('nav.links a').forEach(a=>a.classList.toggle('on', a.getAttribute('data-r')===h));
+  fn();
+  syncStatus();
+}
+window.addEventListener('hashchange', ()=>{ route(); window.scrollTo(0,0); });
+route();
+</script>
+</body>
+</html>
